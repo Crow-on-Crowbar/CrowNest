@@ -1,19 +1,16 @@
 #pragma once
+
+#include <iostream>
 #include "../CrowSDK/IAdapter.h"
+#include "../CrowCommon/Logger.h"
 
 class TemplateAdapter : public IAdapter
 {
-	void Attach()
-	{
+private:
+	Logger _logger;
 
-	}
-
-	void Detach()
-	{
-
-	}
-
-	std::string GetGameName()
-	{
-	}
+public:
+	void Attach() override;
+	void Detach() override;
+	std::string GetGameName() override;
 };
