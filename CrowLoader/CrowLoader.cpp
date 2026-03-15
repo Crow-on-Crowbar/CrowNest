@@ -1,29 +1,22 @@
 #include <Windows.h>
-#include "../CrowSDK/IAdapter.h"
+#include "../CrowCommon/ProcessWatcher.h"
 #include "../CrowCommon/Logger.h"
 
 int main()
 {
-    Logger logger;
+	ProcessWatcher watcher;
+	Logger logger;
 
-    HMODULE dll = LoadLibrary(L"CrowAdapter.dll");
-    if (dll == nullptr)
-    {
-        logger.Error("DLL load failed!");
-        return 1;
-    }
-    logger.Info("DLL loaded!");
+	bool result = watcher.IsProcessRunning("eldenring.exe");
 
-    auto createAdapter = (IAdapter * (*)())GetProcAddress(dll, "CreateAdapter");
-    if (createAdapter == nullptr)
-    {
-        logger.Error("CreateAdapter not found!");
-        return 1;
-    }
-    logger.Info("CreateAdapter found!");
-
-    IAdapter* adapter = createAdapter();
-    adapter->Attach();
+	if (result == true)
+	{
+		logger.Info("Game Detected");
+	}
+	else
+	{
+		logger.Warn("Game Not Detected");
+	}
 
     return 0;
 }
