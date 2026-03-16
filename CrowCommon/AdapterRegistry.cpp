@@ -1,0 +1,36 @@
+#include <iostream>
+#include <filesystem>
+#include "AdapterRegistry.h"
+#include "ManifestLoader.h"
+
+void AdapterRegistry::LoadAll()
+{
+    try
+    {
+        for (auto& file : std::filesystem::directory_iterator("Adapters/"))
+        {
+            if (file.path().extension() != ".manifest") continue;
+            ManifestLoader loader;
+            AdapterManifest manifest = loader.LoadManifest(file.path().string());
+            _manifests.push_back(manifest);
+
+            std::cout << "Looking in: " << std::filesystem::current_path() << std::endl;
+        }
+    }
+    catch (std::exception& e)
+    {
+        std::cout << "LoadAll error: " << e.what() << std::endl;
+    }
+}
+
+std::string AdapterRegistry::FindAdapter(std::string exeName)
+{
+	for (auto& manifest : _manifests)
+	{
+		if (manifest.gameExe == exeName)
+		{
+			return manifest.dllName;
+		}
+	}
+	throw std::runtime_error("Adapter not found for " + exeName);
+}

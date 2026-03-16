@@ -36,4 +36,7 @@
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="crow-adapter.manifest" />
+  </ItemGroup>
 </Project>

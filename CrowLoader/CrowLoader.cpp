@@ -1,22 +1,22 @@
-#include <Windows.h>
-#include "../CrowCommon/ProcessWatcher.h"
+#include "../CrowCommon/AdapterRegistry.h"
 #include "../CrowCommon/Logger.h"
 
 int main()
 {
-	ProcessWatcher watcher;
-	Logger logger;
+    Logger logger;
+    AdapterRegistry registry;
 
-	bool result = watcher.IsProcessRunning("eldenring.exe");
+    registry.LoadAll();
 
-	if (result == true)
-	{
-		logger.Info("Game Detected");
-	}
-	else
-	{
-		logger.Warn("Game Not Detected");
-	}
+    try
+    {
+        std::string dll = registry.FindAdapter("unknown.exe");
+        logger.Info("Adapter found: " + dll);
+    }
+    catch (std::exception& e)
+    {
+        logger.Error(e.what());
+    }
 
     return 0;
 }
