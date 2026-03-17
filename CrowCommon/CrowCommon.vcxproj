@@ -144,6 +144,7 @@
     <ClInclude Include="AdapterManifest.h" />
     <ClInclude Include="AdapterRegistry.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="InjectionEngine.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="ProcessWatcher.h" />
@@ -152,6 +153,7 @@
     <ClCompile Include="..\CrowCommon\ManifestLoader.cpp" />
     <ClCompile Include="AdapterRegistry.cpp" />
     <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="InjectionEngine.cpp" />
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
