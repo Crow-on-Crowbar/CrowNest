@@ -1,12 +1,13 @@
 #include <nlohmann/json.hpp>
 #include <fstream>
-
+#include <iostream>
 #include "ManifestLoader.h"
 
 AdapterManifest ManifestLoader::LoadManifest(std::string path)
 {
 	AdapterManifest manifest;
 
+	std::cout << "Loading: " << path << std::endl;
     std::ifstream file(path);
     nlohmann::json j = nlohmann::json::parse(file);
     std::string gameName = j["gameName"];
@@ -18,7 +19,7 @@ AdapterManifest ManifestLoader::LoadManifest(std::string path)
 	manifest.gameExe = gameExe;
 	manifest.dllName = dllName;
 	manifest.version = version;
-
+	std::cout << "Parsed: " << manifest.gameExe << std::endl;
 	return manifest;
 
 }

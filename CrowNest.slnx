@@ -3,6 +3,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Crow/Crow.vcxproj" Id="fdc02136-116c-40f2-afd4-6d4d313472f3" />
   <Project Path="CrowAdapter/CrowAdapter.vcxproj" Id="d6966eb9-9582-4ec6-a43f-e0f05ac0e5a6" />
   <Project Path="CrowCommon/CrowCommon.vcxproj" Id="c7d285c8-e136-4700-aaad-88b78041f64b" />
   <Project Path="CrowLoader/CrowLoader.vcxproj" Id="53527f31-6b4e-48aa-bee1-f7d1ab7d989d" />

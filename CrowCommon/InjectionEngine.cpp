@@ -3,8 +3,13 @@
 bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 {
 	HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, processId);
+	if (hProcess == NULL) return false;
 
 	LPVOID pMemory = VirtualAllocEx(hProcess, NULL, dllPath.size(), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+	if (pMemory == NULL) {
+		CloseHandle(hProcess);
+		return false;
+	}
 
 	WriteProcessMemory(hProcess, pMemory, dllPath.c_str(), dllPath.size(), NULL);
 
@@ -16,3 +21,5 @@ bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 
 	return true;
 }
+
+

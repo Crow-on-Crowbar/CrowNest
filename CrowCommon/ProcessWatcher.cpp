@@ -36,3 +36,26 @@ bool ProcessWatcher::IsProcessRunning(std::string processName)
     }
     return false;
 }
+
+DWORD ProcessWatcher::GetProcessId(const std::string& processName)
+{
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32 entry;
+    entry.dwSize = sizeof(PROCESSENTRY32);
+
+    if (Process32First(snapshot, &entry))
+    {
+        do {
+            std::wstring ws(entry.szExeFile);
+            std::string name(ws.begin(), ws.end());
+
+            if (name == processName)
+            {
+                CloseHandle(snapshot);
+                return entry.th32ProcessID;
+			}
+        } while (Process32Next(snapshot, &entry));
+    }
+    CloseHandle(snapshot);
+    return 0;
+}

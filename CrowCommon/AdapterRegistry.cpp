@@ -5,6 +5,7 @@
 
 void AdapterRegistry::LoadAll()
 {
+    std::cout << "Current path: " << std::filesystem::current_path() << std::endl;
     try
     {
         for (auto& file : std::filesystem::directory_iterator("Adapters/"))
