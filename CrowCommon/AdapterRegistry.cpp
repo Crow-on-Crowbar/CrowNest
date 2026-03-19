@@ -15,7 +15,6 @@ void AdapterRegistry::LoadAll()
             AdapterManifest manifest = loader.LoadManifest(file.path().string());
             _manifests.push_back(manifest);
 
-            std::cout << "Looking in: " << std::filesystem::current_path() << std::endl;
         }
     }
     catch (std::exception& e)
