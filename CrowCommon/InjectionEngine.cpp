@@ -6,6 +6,11 @@ bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 	Logger logger;
 	DWORD err = 0;
 
+	if (injectedProcesses.find(processId) != injectedProcesses.end()) {
+		logger.Warn("Process " + std::to_string(processId) + " has already been injected.");
+		return false;
+	}
+
 	HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, processId);
 	if (hProcess == NULL) {
 		err = GetLastError();
@@ -42,7 +47,7 @@ bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 	}
 
 	CloseHandle(hProcess);
-
+	injectedProcesses.insert(processId);
 	return true;
 }
 
