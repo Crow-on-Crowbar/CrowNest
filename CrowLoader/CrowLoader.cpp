@@ -2,6 +2,10 @@
 #include "../CrowCommon/Logger.h"
 #include "../CrowCommon/ProcessWatcher.h"
 #include "../CrowCommon/InjectionEngine.h"
+#include "../CrowCommon/AdapterManifest.h"
+#include "../CrowCommon/SafeMode.h"
+
+#include <thread>
 
 int main()
 {
@@ -9,6 +13,8 @@ int main()
     AdapterRegistry registry;
     ProcessWatcher watcher;
     InjectionEngine injector;
+	AdapterManifest manifest;
+	SafeMode safeMode(3);
 
     registry.LoadAll();
 
@@ -16,7 +22,7 @@ int main()
 
     logger.Info("Waiting for process: " + target);
 
-    while (true)
+    while (safeMode.IsSafe())
     {
         if (watcher.IsProcessRunning(target))
         {
@@ -25,14 +31,26 @@ int main()
 
             try
             {
-                std::string dllPath = registry.FindAdapter(target);
-                logger.Info("Adapter found: " + dllPath);
+                manifest = registry.FindManifest(target);
+                std::string dllPath = "Adapters/" + manifest.dllName;
+                Sleep(manifest.injectDelayMs);
 
                 bool success = injector.Inject(pid, dllPath);
-                if (success)
+                if (success) {
                     logger.Info("Injection successful.");
-                else
+
+					// Monitor the process in a separate thread
+                    HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
+                    std::thread monitor([hProcess, &logger]() {
+                        WaitForSingleObject(hProcess, INFINITE);
+                        logger.Info("Process terminated.");
+                        CloseHandle(hProcess);
+                        });
+                    monitor.detach();
+                } else {
+					safeMode.RecordFailure();
                     logger.Error("Injection failed.");
+                }
             }
             catch (std::exception& e)
             {
@@ -44,6 +62,10 @@ int main()
 
         Sleep(1000);
     }
-
+    if (!safeMode.IsSafe())
+    {
+        logger.Warn("Exceeded maximum injection attempts. Entering safe mode.");
+	}
+    Sleep(INFINITE);
     return 0;
 }

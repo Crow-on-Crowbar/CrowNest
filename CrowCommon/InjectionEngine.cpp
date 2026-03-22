@@ -1,6 +1,12 @@
 #include "InjectionEngine.h"
 #include "Logger.h"
 
+/// <summary>
+/// Injects a DLL into the target process using CreateRemoteThread and LoadLibraryA.
+/// </summary>
+/// <param name="processId"></param>
+/// <param name="dllPath"></param>
+/// <returns></returns>
 bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 {
 	Logger logger;
@@ -11,6 +17,7 @@ bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 		return false;
 	}
 
+	// Open target process with necessary permissions
 	HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, processId);
 	if (hProcess == NULL) {
 		err = GetLastError();
@@ -18,7 +25,8 @@ bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 		return false;
 	}
 
-	LPVOID pMemory = VirtualAllocEx(hProcess, NULL, dllPath.size(), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+	// Allocate memory in target process for DLL path
+	LPVOID pMemory = VirtualAllocEx(hProcess, NULL, dllPath.size() + 1, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 	if (pMemory == NULL) {
 		err = GetLastError();
 		CloseHandle(hProcess);
@@ -26,20 +34,27 @@ bool InjectionEngine::Inject(DWORD processId, std::string dllPath)
 		return false;
 	}
 
-	WriteProcessMemory(hProcess, pMemory, dllPath.c_str(), dllPath.size(), NULL);
+	// Write DLL path to allocated memory
+	BOOL result = WriteProcessMemory(hProcess, pMemory, dllPath.c_str(), dllPath.size() + 1, NULL);
 	err = GetLastError();
-	if (err != 0) {
+
+	// Check if WriteProcessMemory succeeded
+	if (!result) {
+		err = GetLastError();
 		VirtualFreeEx(hProcess, pMemory, 0, MEM_RELEASE);
 		CloseHandle(hProcess);
 		logger.Error("Failed to write memory in target process. Error code: " + std::to_string(err));
 		return false;
 	}
 
+	// Get address of LoadLibraryA in kernel32.dll
 	HMODULE hKernel = GetModuleHandleA("kernel32.dll");
 	FARPROC pLoadLibrary = GetProcAddress(hKernel, "LoadLibraryA");
-	CreateRemoteThread(hProcess, NULL, 0, (LPTHREAD_START_ROUTINE)pLoadLibrary, pMemory, 0, NULL);
-	err = GetLastError();
-	if (err != 0) {
+
+	// Create remote thread to execute LoadLibraryA with our DLL path
+	HANDLE hThread = CreateRemoteThread(hProcess, NULL, 0, (LPTHREAD_START_ROUTINE)pLoadLibrary, pMemory, 0, NULL);
+	if (hThread == NULL) {
+		err = GetLastError();
 		VirtualFreeEx(hProcess, pMemory, 0, MEM_RELEASE);
 		CloseHandle(hProcess);
 		logger.Error("Failed to create remote thread in target process. Error code: " + std::to_string(err));

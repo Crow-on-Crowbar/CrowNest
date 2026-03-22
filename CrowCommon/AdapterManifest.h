@@ -7,4 +7,5 @@ struct AdapterManifest
     std::string gameExe;
     std::string dllName;
     std::string version;
+	int injectDelayMs = 0;
 };

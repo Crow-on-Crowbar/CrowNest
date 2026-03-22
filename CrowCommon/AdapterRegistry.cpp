@@ -34,3 +34,15 @@ std::string AdapterRegistry::FindAdapter(std::string exeName)
 	}
 	throw std::runtime_error("Adapter not found for " + exeName);
 }
+
+AdapterManifest AdapterRegistry::FindManifest(std::string exeName)
+{
+    for (auto& manifest : _manifests)
+    {
+        if (manifest.gameExe == exeName)
+        {
+            return manifest;
+        }
+	}
+	throw std::runtime_error("Manifest not found for " + exeName);
+}
