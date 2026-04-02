@@ -1,71 +1,30 @@
-#include "../CrowCommon/AdapterRegistry.h"
-#include "../CrowCommon/Logger.h"
-#include "../CrowCommon/ProcessWatcher.h"
-#include "../CrowCommon/InjectionEngine.h"
-#include "../CrowCommon/AdapterManifest.h"
-#include "../CrowCommon/SafeMode.h"
-
+#include <iostream>
 #include <thread>
+#include <windows.h>
+#include "CrowPipeServer.h"
 
 int main()
 {
-    Logger logger;
-    AdapterRegistry registry;
-    ProcessWatcher watcher;
-    InjectionEngine injector;
-	AdapterManifest manifest;
-	SafeMode safeMode(3);
+    SetConsoleTitleA("CrowNest IPC Debug Server");
 
-    registry.LoadAll();
+    std::cout << "========================================" << std::endl;
+    std::cout << "   CrowNest IPC Milestone 2 Tester" << std::endl;
+    std::cout << "========================================" << std::endl;
 
-    const std::string target = "Crow.exe";
+    CrowPipeServer pipeServer;
 
-    logger.Info("Waiting for process: " + target);
+    std::cout << "[SYSTEM] Initializing Pipe Server..." << std::endl;
+    pipeServer.Start();
 
-    while (safeMode.IsSafe())
+    std::cout << "[SYSTEM] Server is now LISTENING." << std::endl;
+    std::cout << "[INFO] Please run Moonlighter with the CrowAdapter." << std::endl;
+    std::cout << "----------------------------------------" << std::endl;
+
+
+    while (true)
     {
-        if (watcher.IsProcessRunning(target))
-        {
-            DWORD pid = watcher.GetProcessId(target);
-            logger.Info("Process found. PID: " + std::to_string(pid));
-
-            try
-            {
-                manifest = registry.FindManifest(target);
-                std::string dllPath = "Adapters/" + manifest.dllName;
-                Sleep(manifest.injectDelayMs);
-
-                bool success = injector.Inject(pid, dllPath);
-                if (success) {
-                    logger.Info("Injection successful.");
-
-					// Monitor the process in a separate thread
-                    HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
-                    std::thread monitor([hProcess, &logger]() {
-                        WaitForSingleObject(hProcess, INFINITE);
-                        logger.Info("Process terminated.");
-                        CloseHandle(hProcess);
-                        });
-                    monitor.detach();
-                } else {
-					safeMode.RecordFailure();
-                    logger.Error("Injection failed.");
-                }
-            }
-            catch (std::exception& e)
-            {
-                logger.Error(e.what());
-            }
-
-            break;
-        }
-
         Sleep(1000);
     }
-    if (!safeMode.IsSafe())
-    {
-        logger.Warn("Exceeded maximum injection attempts. Entering safe mode.");
-	}
-    Sleep(INFINITE);
+
     return 0;
 }
